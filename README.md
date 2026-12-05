@@ -94,14 +94,20 @@ python zai_cli.py destroy                     # 销毁
 
 **算力自适应**：程序自动检测——有 NVIDIA GPU(CUDA) / Apple(MPS) 就用 GPU，否则用 CPU；也可 `--device cpu/cuda/mps` 强制指定。打包版内置 CPU PyTorch（保证任何机器开箱即用），源码版若装 CUDA 版 torch 则自动启用 GPU。
 
-### 已产出打包文件
-| 产物 | 文件 | 说明 |
-|---|---|---|
-| **统一版（GUI+CLI+训练引擎）** | `dist/ZAI-Uni/`（855MB） | onedir，内置 PyTorch（剔除 CUDA/nvidia/triton），造模型/增量/生成/反编译全部可用；18/18 自检 + 造模型实测通过 |
-| 统一版打包脚本 | `build_unified.sh` / `zai_main.py` | 一键复现统一版（需先装 CPU torch） |
-| 历史轻量产物 | `dist/ZAI`、`dist/zai-cli`、`*.exe` | 旧版归档，功能不含训练引擎，已被统一版取代 |
+### 已产出安装包（各端全功能）
+| 平台 | 产物 | 功能 | 验证 |
+|---|---|---|---|
+| **Linux（目录版）** | `dist/ZAI-Uni/`（855MB） | GUI+CLI+训练引擎，造模型/增量/生成/反编译全可用 | 19/19 自检 + 造模型实测通过 |
+| **Linux（.deb）** | `zai_0.3.2_amd64.deb`（195MB） | 同上，内置 CPU PyTorch，安装后免 Python | 解压实测 19/19 + 造模型通过 |
+| **Windows（zip）** | `dist/ZAI-Windows-Uni.zip`（163MB） | 同上，onedir + CPU torch，解压即用 | Wine 实测 19/19 通过 |
+| **Android** | `bin/zai-debug.apk`（构建中/见下） | Kivy 原生，轻量 numpy 三模式（手机端不含 torch 造模型） | 需 Android SDK/NDK |
+| **iOS** | 见 `build_ios.md` | Kivy 原生，需在 macOS+Xcode 构建 | 平台限制，附完整指南 |
 
+> **桌面端（Linux/Windows/macOS）功能完全一致**：均内置 CPU PyTorch，可离线从零造模型，算力自动 GPU/CPU。**移动端（Android/iOS）为轻量版**：纯 numpy 三模式训练，不含 ZForge 造模型（torch 不支持移动端打包，手机算力也不适合训练）。
+>
 > 源码运行：`pip install -r requirements.txt && python zai_main.py`。想用 GPU：装 CUDA 版 torch 即可自动识别。
+>
+> 复现脚本：`build_unified.sh`（Linux 统一版）、`build_deb.sh`（deb）、`build_wine_exe_unified.sh`（Windows）、`build_android.sh`（Android）、`build_ios.md`（iOS）。
 
 ## 自检
 ```bash

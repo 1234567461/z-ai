@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 打包产物（体积大，不入库；用 build_unified.sh 复现）
+build/
+dist/
+*.spec
+*.deb
+zai_0.*_amd64/
+zai_0.1.0_all/
+
+# 模型权重 / 训练底座 / 微调产物（大文件，不入库）
+models/
+*.zai
+*.gguf
+*.safetensors
+*.Modelfile
+adapter/
+
+# 运行时数据
+sessions/
+exports/
+presets/*.json
+*.log
+
+# 构建/系统
+.DS_Store
+Thumbs.db
+*.swp

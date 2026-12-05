@@ -1,65 +1,57 @@
 #!/usr/bin/env bash
 # ZAI Linux .deb 打包脚本（Debian/Ubuntu）
-# 打包独立可执行，用户安装后无需 Python 依赖。
+# 使用全功能统一版 dist/ZAI-Uni（GUI+CLI+训练引擎，内置 CPU PyTorch）。
 set -e
 cd "$(dirname "$0")"
-PKG="zai_0.2.0_amd64"
+PKG="zai_0.3.2_amd64"
 ROOT="$PKG/DEBIAN"
 APP="$PKG/usr/share/zai"
 BIN="$PKG/usr/bin"
 DESKTOP="$PKG/usr/share/applications"
+UNI="dist/ZAI-Uni"
 
-echo "=== ZAI .deb 打包 v0.2 ==="
+echo "=== ZAI .deb 打包 v0.3.2（全功能统一版）==="
+if [ ! -x "$UNI/ZAI-Uni" ]; then
+  echo "✗ 缺少 $UNI/ZAI-Uni，请先运行 bash build_unified.sh"; exit 1
+fi
 rm -rf "$PKG"
 mkdir -p "$ROOT" "$APP" "$BIN" "$DESKTOP"
 
 cat > "$ROOT/control" <<EOF
 Package: zai
-Version: 0.2.0
+Version: 0.3.2
 Section: utils
 Priority: optional
 Architecture: amd64
-Depends: libc6, libz1
+Depends: libc6, libglib2.0-0, libx11-6
 Maintainer: ZAI <zai@example.com>
-Description: ZAI - 分块参数训练与临时 AI 组装工具
- 真实原生 GUI（PyQt5），支持统计/模型/规则三种训练模式，
- 参数分块训练与合并，用完即销毁。内置独立可执行，无需 Python 环境。
+Description: ZAI - 从零造模型的定制化 AI 工具
+ 自研 ZGPT Transformer + ZOpt 训练，真原生 GUI 与 CLI 双端，
+ 分块训练/权重合并/增量继续训练，GPU/CPU 自适应，内置 CPU PyTorch，
+ 安装后无需 Python 环境即可从零造模型。
 EOF
 
-# 优先使用打包好的独立可执行；若无则回退到源码+启动脚本
-if [ -x dist/ZAI ]; then
-  cp dist/ZAI "$APP/ZAI"
-  cp dist/zai-cli "$APP/zai-cli"
-  echo "使用独立可执行打包"
-else
-  cat > "$APP/run.sh" <<'EOF'
-#!/usr/bin/env bash
-cd /usr/share/zai && python3 zai_desktop.py "$@"
-EOF
-  chmod +x "$APP/run.sh"
-  cp -r app "$APP/"
-  cp zai_desktop.py zai_cli.py zai_mobile.py "$APP/"
-  echo "使用源码模式打包（需 python3 + PyQt5）"
-fi
-cp -r assets "$APP/"
-cp README.md "$APP/"
+# 全功能统一版整目录（onedir + torch）拷入
+cp -r "$UNI" "$APP/ZAI-Uni"
+cp -r assets "$APP/assets"
+cp README.md "$APP/README.md"
 
-cat > "$BIN/zai" <<EOF
+cat > "$BIN/zai" <<'EOF'
 #!/usr/bin/env bash
-/usr/share/zai/ZAI "\$@" 2>/dev/null || /usr/share/zai/run.sh "\$@"
+exec /usr/share/zai/ZAI-Uni/ZAI-Uni "$@"
 EOF
 chmod +x "$BIN/zai"
 
-cat > "$BIN/zai-cli" <<EOF
+cat > "$BIN/zai-cli" <<'EOF'
 #!/usr/bin/env bash
-/usr/share/zai/zai-cli "\$@" 2>/dev/null || (cd /usr/share/zai && python3 zai_cli.py "\$@")
+exec /usr/share/zai/ZAI-Uni/ZAI-Uni --cli "$@"
 EOF
 chmod +x "$BIN/zai-cli"
 
 cat > "$DESKTOP/zai.desktop" <<EOF
 [Desktop Entry]
 Name=ZAI
-Comment=分块参数训练与临时 AI 组装工具
+Comment=从零造模型的定制化 AI 工具
 Exec=/usr/bin/zai
 Icon=/usr/share/zai/assets/icon.png
 Terminal=false
@@ -69,5 +61,6 @@ EOF
 
 dpkg-deb --build "$PKG"
 echo "✓ 已生成 $PKG.deb"
+du -sh "$PKG.deb"
 echo "安装: sudo dpkg -i $PKG.deb"
-echo "启动: 终端输入 zai，或从应用菜单打开 ZAI"
+echo "启动: 终端输入 zai（GUI）/ zai-cli（CLI）"

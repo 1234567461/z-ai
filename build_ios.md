@@ -43,5 +43,5 @@ toolchain create ZAI zai_mobile.py
 
 ## 说明
 - 打包出的 App 使用 Kivy 真实原生渲染，**不是 WebView**。
-- 移动端仅含 statistical / rule 两种训练模式（torch 不支持 iOS 打包），model 模式请用桌面版。
+- **移动端定位**：手机端采用纯 numpy 的轻量引擎，statistical / model / rule 三种训练模式均可用、无需 torch；从零造模型（ZForge/torch）只在桌面端提供（iOS 无法打包 torch，手机算力也不适合训练）。PC/Mac 端则内置 CPU PyTorch，GUI+CLI+造模型全功能。
 - 若需要上架 App Store，需走完整审核流程（付费账号）。

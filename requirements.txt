@@ -1,0 +1,13 @@
+# ZAI 依赖
+# 桌面 GUI 版（Windows/macOS/Linux）
+PyQt5>=5.15
+numpy>=1.24
+scipy>=1.10
+torch>=2.0
+
+# 移动端（Android/iOS）— 不需要 torch，用 buildozer 打包时安装
+# kivy>=2.2
+# buildozer>=1.5
+
+# 打包工具
+pyinstaller>=6.0

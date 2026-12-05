@@ -6,6 +6,20 @@
 
 开源仓库：`https://github.com/1234567461/z-ai`（MIT License）
 
+## 界面演示
+
+**主界面 — 数据导入 / 分块训练 / 分析 / 生成销毁**
+
+![ZAI 主界面](docs/gui-main.png)
+
+**造模型页 — ZForge 从零造模型（自研 ZGPT + ZOpt）**
+
+![ZForge 造模型](docs/gui-forge.png)
+
+**ZOpt 训练收敛曲线 — loss 4.39 → 0.96（-78%）**
+
+![训练收敛曲线](docs/loss-curve.png)
+
 ## v0.3.2 统一版 + 算力自适应
 - **取消轻量版/完整版区分**：统一入口 `zai_main.py`，GUI 与 CLI 共用一套训练引擎，所有端功能完全一致，都能从零造模型
 - **GPU/CPU 自适应**：自动检测 CUDA/MPS，有 GPU 用 GPU 否则 CPU；`--device cpu/cuda/mps` 可强制指定；`.zai` 权重统一存 CPU，跨设备通用

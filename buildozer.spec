@@ -16,6 +16,7 @@ android.permissions = INTERNET,WRITE_EXTERNAL_STORAGE
 android.api = 33
 android.minapi = 21
 android.sdk = 33
+android.build_tools_version = 33.0.2
 android.ndk = 25c
 p4a.branch = develop
 
